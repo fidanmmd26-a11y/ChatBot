@@ -1,0 +1,1208 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UNEC Rəqəmsal Tyutor | Akademik Məsləhətçi Portalı</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome for crisp academic icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        unec: {
+                            navy: '#002D62',
+                            royal: '#0055A5',
+                            light: '#EBF3FA',
+                            gold: '#D4AF37',
+                            goldLight: '#FDF8E7',
+                            bg: '#F4F6F9',
+                            border: '#E2E8F0'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom Scrollbar for European Portal Cleanliness */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #CBD5E1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94A3B8;
+        }
+
+        /* Typing indicator animation */
+        .typing-dot {
+            animation: typingBounce 1.4s infinite ease-in-out both;
+        }
+        .typing-dot:nth-child(1) { animation-delay: -0.32s; }
+        .typing-dot:nth-child(2) { animation-delay: -0.16s; }
+        @keyframes typingBounce {
+            0%, 80%, 100% { transform: scale(0.6); opacity: 0.4; }
+            40% { transform: scale(1); opacity: 1; }
+        }
+
+        /* Message entrance animation */
+        @keyframes fadeSlideUp {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .msg-animate {
+            animation: fadeSlideUp 0.25s ease-out forwards;
+        }
+
+        /* Formatted Bot Response Styles */
+        .bot-content h4 {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-weight: 700;
+            color: #002D62;
+            margin-bottom: 0.4rem;
+            font-size: 0.98rem;
+        }
+        .bot-content p {
+            margin-bottom: 0.55rem;
+            line-height: 1.55;
+        }
+        .bot-content p:last-child {
+            margin-bottom: 0;
+        }
+        .bot-content ul {
+            list-style-type: none;
+            padding-left: 0;
+            margin-bottom: 0.6rem;
+        }
+        .bot-content ul li {
+            position: relative;
+            padding-left: 1.25rem;
+            margin-bottom: 0.35rem;
+            line-height: 1.5;
+        }
+        .bot-content ul li::before {
+            content: "•";
+            color: #0055A5;
+            font-weight: bold;
+            position: absolute;
+            left: 0.25rem;
+        }
+        .bot-content .formula-box {
+            background-color: #F8FAFC;
+            border-left: 3px solid #D4AF37;
+            padding: 0.55rem 0.75rem;
+            border-radius: 0.375rem;
+            font-family: monospace;
+            font-size: 0.85rem;
+            color: #1E293B;
+            margin: 0.5rem 0;
+        }
+        .bot-content .info-badge {
+            display: inline-block;
+            background-color: #EBF3FA;
+            color: #0055A5;
+            font-weight: 600;
+            font-size: 0.75rem;
+            padding: 0.15rem 0.5rem;
+            border-radius: 9999px;
+            margin-bottom: 0.4rem;
+        }
+    </style>
+</head>
+<body class="bg-unec-bg text-slate-800 antialiased h-screen overflow-hidden flex flex-col">
+
+    <!-- Mobile Backdrop Overlay -->
+    <div id="sidebarOverlay" onclick="toggleSidebar()" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-30 hidden lg:hidden transition-opacity"></div>
+
+    <!-- Toast Notification Container (Replaces alert()) -->
+    <div id="toastContainer" class="fixed top-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Main App Shell -->
+    <div class="flex flex-1 h-full overflow-hidden">
+
+        <!-- ==================== LEFT SIDEBAR ==================== -->
+        <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-40 w-80 xl:w-[340px] bg-white border-r border-unec-border flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-300 ease-in-out shadow-xl lg:shadow-none">
+            
+            <!-- Brand Header -->
+            <div class="p-4 bg-unec-navy text-white flex items-center justify-between border-b border-white/10">
+                <div class="flex items-center gap-3">
+                    <!-- Custom UNEC Academic Crest SVG -->
+                    <div class="w-10 h-10 rounded-xl bg-white/10 border border-unec-gold/50 flex items-center justify-center shrink-0 shadow-inner">
+                        <svg class="w-6 h-6 text-unec-gold" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l9-5-9-5-9 5 9 5z" />
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z" />
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 14v7" />
+                        </svg>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-1.5">
+                            <span class="font-display font-bold text-base tracking-tight">UNEC Rəqəmsal Tyutor</span>
+                        </div>
+                        <p class="text-[11px] text-blue-200 font-medium">Akademik Məsləhətçi Portalı</p>
+                    </div>
+                </div>
+                <button onclick="toggleSidebar()" class="lg:hidden p-2 rounded-lg text-blue-200 hover:text-white hover:bg-white/10" aria-label="Menyunu bağla">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <!-- Scrollable Sidebar Body -->
+            <div class="flex-1 overflow-y-auto p-4 space-y-5">
+                
+                <!-- Student Context Card (Simulated EDUMAN / Kabinet Sync) -->
+                <div class="bg-gradient-to-br from-slate-50 to-unec-light/60 border border-blue-100 rounded-2xl p-3.5 shadow-2xs">
+                    <div class="flex items-center justify-between mb-2.5">
+                        <span class="text-[11px] font-semibold uppercase tracking-wider text-unec-royal flex items-center gap-1.5">
+                            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                            EDUMAN Profili
+                        </span>
+                        <button onclick="toggleStudentMode()" id="profileSwitchBtn" class="text-[11px] font-medium bg-white hover:bg-unec-navy hover:text-white text-unec-navy border border-slate-200 px-2.5 py-1 rounded-lg transition-colors shadow-2xs cursor-pointer" title="Fərqli tələbə profilini test et">
+                            <i class="fa-solid fa-repeat mr-1"></i>Statusu dəyiş
+                        </button>
+                    </div>
+                    
+                    <div class="flex items-center gap-3 mb-3">
+                        <div id="studentAvatar" class="w-10 h-10 rounded-full bg-unec-navy text-white font-display font-bold text-sm flex items-center justify-center shrink-0 border-2 border-unec-gold">
+                            AM
+                        </div>
+                        <div class="min-w-0">
+                            <h3 id="studentName" class="font-display font-bold text-sm text-slate-900 truncate">Aysel Məmmədova</h3>
+                            <p id="studentFaculty" class="text-xs text-slate-500 truncate">Maliyyə və Mühasibat • III Kurs</p>
+                        </div>
+                    </div>
+
+                    <!-- Academic Metrics Grid -->
+                    <div class="grid grid-cols-3 gap-1.5 text-center bg-white rounded-xl p-2 border border-slate-200/80">
+                        <div>
+                            <div class="text-[10px] text-slate-400 font-medium">ÜOMG</div>
+                            <div id="studentGpa" class="font-display font-bold text-sm text-unec-navy">84.5</div>
+                        </div>
+                        <div class="border-x border-slate-100">
+                            <div class="text-[10px] text-slate-400 font-medium">AKTS</div>
+                            <div id="studentCredits" class="font-display font-bold text-sm text-unec-royal">150/240</div>
+                        </div>
+                        <div>
+                            <div class="text-[10px] text-slate-400 font-medium">Kəsr</div>
+                            <div id="studentDebts" class="font-display font-bold text-sm text-emerald-600">0 fənn</div>
+                        </div>
+                    </div>
+
+                    <div id="studentStatusNote" class="mt-2.5 text-[11px] text-slate-600 bg-white/80 rounded-lg px-2.5 py-1.5 border border-slate-100 flex items-center gap-1.5">
+                        <i class="fa-solid fa-circle-check text-emerald-500"></i>
+                        <span>Adi tələbə statusu • Təqaüd müsabiqəsinə uyğundur</span>
+                    </div>
+                </div>
+
+                <!-- Categorized Quick-Access Topics -->
+                <div>
+                    <div class="flex items-center justify-between mb-2 px-1">
+                        <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400">Tez-tez verilən mövzular</h4>
+                        <span class="text-[10px] text-slate-400">Bolonya / AKTS</span>
+                    </div>
+                    <div class="space-y-1.5">
+                        <button onclick="sendQuickTopic('Fənn seçimi və AKTS kredit limitləri necədir?')" class="w-full text-left p-2.5 rounded-xl hover:bg-unec-light/80 border border-transparent hover:border-blue-100 transition-all group flex items-start gap-2.5 cursor-pointer">
+                            <span class="text-base mt-0.5">📚</span>
+                            <div>
+                                <div class="text-xs font-semibold text-slate-800 group-hover:text-unec-navy">Fənn seçimi və AKTS</div>
+                                <div class="text-[11px] text-slate-500">Kredit limiti, seçmə fənlər, prerekvizitlər</div>
+                            </div>
+                        </button>
+
+                        <button onclick="sendQuickTopic('Akademik borc (kəsr) ödənişi, alt qrup və yay semestri qaydaları nədir?')" class="w-full text-left p-2.5 rounded-xl hover:bg-unec-light/80 border border-transparent hover:border-blue-100 transition-all group flex items-start gap-2.5 cursor-pointer">
+                            <span class="text-base mt-0.5">⚠️</span>
+                            <div>
+                                <div class="text-xs font-semibold text-slate-800 group-hover:text-unec-navy">Akademik borc (Kəsr) və Alt qrup</div>
+                                <div class="text-[11px] text-slate-500">Kəsr ödənişi düsturu, yay semestri, qaib limiti</div>
+                            </div>
+                        </button>
+
+                        <button onclick="sendQuickTopic('İmtahan balları, apelyasiya müraciəti və ÜOMG hesablanması necə aparılır?')" class="w-full text-left p-2.5 rounded-xl hover:bg-unec-light/80 border border-transparent hover:border-blue-100 transition-all group flex items-start gap-2.5 cursor-pointer">
+                            <span class="text-base mt-0.5">📝</span>
+                            <div>
+                                <div class="text-xs font-semibold text-slate-800 group-hover:text-unec-navy">İmtahanlar, Apelyasiya və ÜOMG</div>
+                                <div class="text-[11px] text-slate-500">100 ballıq sistem, 17 bal həddi, 3 gün müddət</div>
+                            </div>
+                        </button>
+
+                        <button onclick="sendQuickTopic('Təqaüd növləri (Adi, Həvəsləndirici, Əlaçı) və təhsil haqqı güzəştləri barədə məlumat ver.')" class="w-full text-left p-2.5 rounded-xl hover:bg-unec-light/80 border border-transparent hover:border-blue-100 transition-all group flex items-start gap-2.5 cursor-pointer">
+                            <span class="text-base mt-0.5">🎓</span>
+                            <div>
+                                <div class="text-xs font-semibold text-slate-800 group-hover:text-unec-navy">Təqaüd və Ödənişlər</div>
+                                <div class="text-[11px] text-slate-500">Əlaçı, həvəsləndirici, adi təqaüd meyarları</div>
+                            </div>
+                        </button>
+
+                        <button onclick="sendQuickTopic('Erasmus+ mübadilə proqramı və İkili diplom imkanları üçün şərtlər nələrdir?')" class="w-full text-left p-2.5 rounded-xl hover:bg-unec-light/80 border border-transparent hover:border-blue-100 transition-all group flex items-start gap-2.5 cursor-pointer">
+                            <span class="text-base mt-0.5">🌍</span>
+                            <div>
+                                <div class="text-xs font-semibold text-slate-800 group-hover:text-unec-navy">Erasmus+ və İkili diplomlar</div>
+                                <div class="text-[11px] text-slate-500">Avropa universitetləri, dil sertifikatı, AKTS</div>
+                            </div>
+                        </button>
+
+                        <button onclick="sendQuickTopic('Transkript, tələbə arayışı və akademik məzuniyyət sənədlərini necə sifariş edə bilərəm?')" class="w-full text-left p-2.5 rounded-xl hover:bg-unec-light/80 border border-transparent hover:border-blue-100 transition-all group flex items-start gap-2.5 cursor-pointer">
+                            <span class="text-base mt-0.5">📄</span>
+                            <div>
+                                <div class="text-xs font-semibold text-slate-800 group-hover:text-unec-navy">Sənəd sifarişi və Məzuniyyət</div>
+                                <div class="text-[11px] text-slate-500">Transkript, arayış, akademik məzuniyyət</div>
+                            </div>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Interactive Mini-Calculator Widget -->
+                <div class="bg-slate-50 border border-slate-200 rounded-2xl overflow-hidden">
+                    <button onclick="toggleCalcWidget()" class="w-full p-3 flex items-center justify-between text-left hover:bg-slate-100/80 transition-colors cursor-pointer">
+                        <div class="flex items-center gap-2">
+                            <div class="w-7 h-7 rounded-lg bg-unec-goldLight text-amber-700 flex items-center justify-center border border-amber-200">
+                                <i class="fa-solid fa-calculator text-xs"></i>
+                            </div>
+                            <div>
+                                <div class="text-xs font-bold text-slate-800">ÜOMG & Kəsr Kalkulyatoru</div>
+                                <div class="text-[10px] text-slate-500">Sürətli akademik hesablama</div>
+                            </div>
+                        </div>
+                        <i id="calcChevron" class="fa-solid fa-chevron-down text-xs text-slate-400 transition-transform"></i>
+                    </button>
+
+                    <div id="calcBody" class="hidden p-3 pt-0 border-t border-slate-200/70 space-y-3">
+                        <!-- Tabs -->
+                        <div class="grid grid-cols-2 gap-1 bg-slate-200/70 p-1 rounded-lg mt-2.5">
+                            <button onclick="switchCalcTab('retake')" id="tabRetakeBtn" class="text-[11px] font-semibold py-1 rounded-md bg-white text-unec-navy shadow-2xs cursor-pointer">Kəsr Ödənişi</button>
+                            <button onclick="switchCalcTab('gpa')" id="tabGpaBtn" class="text-[11px] font-semibold py-1 rounded-md text-slate-600 hover:text-slate-900 cursor-pointer">ÜOMG Hesabla</button>
+                        </div>
+
+                        <!-- Retake Fee Calculator -->
+                        <div id="retakeCalcPanel" class="space-y-2">
+                            <div>
+                                <label class="block text-[11px] font-medium text-slate-600 mb-1">İllik təhsil haqqı (AZN)</label>
+                                <input type="number" id="annualTuitionInput" value="2000" min="500" step="100" oninput="calculateRetakeFee()" class="w-full text-xs px-2.5 py-1.5 bg-white border border-slate-300 rounded-lg focus:outline-none focus:border-unec-royal">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-medium text-slate-600 mb-1">Fənnin AKTS krediti</label>
+                                <select id="subjectCreditInput" onchange="calculateRetakeFee()" class="w-full text-xs px-2.5 py-1.5 bg-white border border-slate-300 rounded-lg focus:outline-none focus:border-unec-royal">
+                                    <option value="3">3 kredit</option>
+                                    <option value="4">4 kredit</option>
+                                    <option value="5">5 kredit</option>
+                                    <option value="6" selected>6 kredit (Əsas fənn)</option>
+                                    <option value="8">8 kredit</option>
+                                </select>
+                            </div>
+                            <div class="bg-white p-2.5 rounded-xl border border-blue-100 flex items-center justify-between">
+                                <span class="text-[11px] text-slate-500">Təxmini kəsr ödənişi:</span>
+                                <span id="retakeFeeResult" class="font-display font-bold text-sm text-unec-navy">50.00 AZN</span>
+                            </div>
+                            <p class="text-[10px] text-slate-400 leading-tight">*Düstur: (İllik haqq / 60) × Kredit × 0.25 (NK №348 qərarına əsasən).</p>
+                        </div>
+
+                        <!-- GPA Calculator -->
+                        <div id="gpaCalcPanel" class="hidden space-y-2">
+                            <p class="text-[10px] text-slate-500">Cari semestr fənləri üzrə orta balı yoxlayın:</p>
+                            <div id="gpaRows" class="space-y-1.5">
+                                <div class="flex gap-1.5">
+                                    <input type="number" placeholder="Bal (0-100)" value="88" min="0" max="100" oninput="calculateGPA()" class="gpa-score w-1/2 text-xs px-2 py-1.5 bg-white border border-slate-300 rounded-lg">
+                                    <input type="number" placeholder="Kredit" value="6" min="1" max="15" oninput="calculateGPA()" class="gpa-cred w-1/2 text-xs px-2 py-1.5 bg-white border border-slate-300 rounded-lg">
+                                </div>
+                                <div class="flex gap-1.5">
+                                    <input type="number" placeholder="Bal (0-100)" value="79" min="0" max="100" oninput="calculateGPA()" class="gpa-score w-1/2 text-xs px-2 py-1.5 bg-white border border-slate-300 rounded-lg">
+                                    <input type="number" placeholder="Kredit" value="6" min="1" max="15" oninput="calculateGPA()" class="gpa-cred w-1/2 text-xs px-2 py-1.5 bg-white border border-slate-300 rounded-lg">
+                                </div>
+                                <div class="flex gap-1.5">
+                                    <input type="number" placeholder="Bal (0-100)" value="92" min="0" max="100" oninput="calculateGPA()" class="gpa-score w-1/2 text-xs px-2 py-1.5 bg-white border border-slate-300 rounded-lg">
+                                    <input type="number" placeholder="Kredit" value="4" min="1" max="15" oninput="calculateGPA()" class="gpa-cred w-1/2 text-xs px-2 py-1.5 bg-white border border-slate-300 rounded-lg">
+                                </div>
+                            </div>
+                            <button onclick="addGpaRow()" class="text-[11px] text-unec-royal hover:underline font-medium cursor-pointer">+ Fənn əlavə et</button>
+                            <div class="bg-white p-2.5 rounded-xl border border-blue-100 flex items-center justify-between">
+                                <span class="text-[11px] text-slate-500">Hesablanan ÜOMG:</span>
+                                <span id="gpaCalcResult" class="font-display font-bold text-sm text-emerald-600">85.63</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Sidebar Footer -->
+            <div class="p-3 border-t border-slate-200 bg-slate-50/70 flex items-center justify-between text-[11px] text-slate-500">
+                <span>UNEC Tyutor Xidməti • v2.4</span>
+                <button onclick="exportChatSummary()" class="text-unec-royal hover:text-unec-navy font-medium flex items-center gap-1 cursor-pointer" title="Söhbət tarixçəsini yüklə">
+                    <i class="fa-solid fa-download"></i> Çıxarış al
+                </button>
+            </div>
+        </aside>
+
+        <!-- ==================== MAIN CHAT AREA ==================== -->
+        <main class="flex-1 flex flex-col h-full bg-unec-bg min-w-0">
+            
+            <!-- Top Navigation Header -->
+            <header class="bg-white border-b border-unec-border px-4 sm:px-6 py-3 flex items-center justify-between gap-3 shrink-0 shadow-2xs z-10">
+                <div class="flex items-center gap-3 min-w-0">
+                    <!-- Mobile Menu Trigger -->
+                    <button onclick="toggleSidebar()" class="lg:hidden p-2 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 cursor-pointer" aria-label="Menyunu aç">
+                        <i class="fa-solid fa-bars"></i>
+                    </button>
+
+                    <!-- Bot Status Info -->
+                    <div class="relative shrink-0">
+                        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-unec-navy to-unec-royal text-white flex items-center justify-center shadow-sm">
+                            <i class="fa-solid fa-user-graduate text-base"></i>
+                        </div>
+                        <span class="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-emerald-500 border-2 border-white"></span>
+                    </div>
+
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <h1 class="font-display font-bold text-sm sm:text-base text-slate-900 truncate">Akademik Məsləhətçi Bot</h1>
+                            <span class="hidden sm:inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-unec-goldLight text-amber-800 border border-amber-200/80">
+                                <i class="fa-solid fa-award text-unec-gold"></i> AKTS / Bolonya Standartı
+                            </span>
+                        </div>
+                        <p class="text-xs text-emerald-600 font-medium flex items-center gap-1.5">
+                            <span>Onlayn • 7/24 Akademik Dəstək</span>
+                            <span class="text-slate-300 hidden md:inline">|</span>
+                            <span class="text-slate-400 hidden md:inline truncate">EDUMAN & Tədris Qaydaları Bazası</span>
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Right Header Actions -->
+                <div class="flex items-center gap-2 shrink-0">
+                    <button onclick="clearChat()" class="p-2 sm:px-3 sm:py-2 rounded-xl text-xs font-medium text-slate-600 hover:bg-slate-100 border border-slate-200 transition-colors cursor-pointer" title="Söhbəti təmizlə">
+                        <i class="fa-solid fa-rotate-right sm:mr-1.5"></i><span class="hidden sm:inline">Yenilə</span>
+                    </button>
+                    <button onclick="openTicketModal()" class="px-3 sm:px-4 py-2 rounded-xl text-xs font-semibold bg-unec-navy hover:bg-unec-royal text-white shadow-sm transition-all flex items-center gap-1.5 cursor-pointer">
+                        <i class="fa-solid fa-headset"></i>
+                        <span>Canlı Tyutora Yönləndir</span>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Messages Stream Container -->
+            <div id="chatMessages" class="flex-1 overflow-y-auto px-4 sm:px-8 py-6 space-y-5 scroll-smooth">
+                <!-- Welcome Message injected via JS on load -->
+            </div>
+
+            <!-- Input Composer Footer -->
+            <div class="bg-white border-t border-unec-border p-3 sm:px-8 sm:py-4 shrink-0">
+                <div class="max-w-4xl mx-auto">
+                    <form id="chatForm" onsubmit="handleUserSubmit(event)" class="relative flex items-end gap-2 bg-slate-50 border border-slate-300 focus-within:border-unec-royal focus-within:ring-2 focus-within:ring-unec-royal/15 rounded-2xl p-1.5 transition-all">
+                        <textarea 
+                            id="userInput" 
+                            rows="1" 
+                            placeholder="Sualınızı yazın... (Məs: Kəsr imtahanı ödənişi necə hesablanır?)" 
+                            class="w-full bg-transparent text-sm text-slate-800 placeholder-slate-400 px-3 py-2 resize-none focus:outline-none max-h-32"
+                            onkeydown="handleTextareaKeydown(event)"
+                            oninput="autoResizeTextarea(this)"></textarea>
+                        
+                        <button type="submit" id="sendBtn" class="px-4 py-2.5 rounded-xl bg-unec-navy hover:bg-unec-royal text-white font-semibold text-xs sm:text-sm transition-colors flex items-center gap-2 shrink-0 shadow-xs cursor-pointer">
+                            <span class="hidden sm:inline">Göndər</span>
+                            <i class="fa-solid fa-paper-plane text-xs"></i>
+                        </button>
+                    </form>
+                    <div class="flex items-center justify-between mt-2 px-1 text-[11px] text-slate-400">
+                        <span>Məsləhətlər AR Elm və Təhsil Nazirliyinin Kredit Sistemi qaydalarına əsaslanır.</span>
+                        <span class="hidden sm:inline">Enter — Göndər • Shift+Enter — Yeni sətir</span>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- ==================== HUMAN TUTOR ESCALATION MODAL ==================== -->
+    <div id="ticketModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
+        <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl border border-slate-200 overflow-hidden msg-animate">
+            <!-- Modal Header -->
+            <div class="bg-unec-navy text-white px-6 py-4 flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-lg bg-white/15 flex items-center justify-center">
+                        <i class="fa-solid fa-user-tie text-unec-gold"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-display font-bold text-base">Fakültə Tyutoruna Rəsmi Müraciət</h3>
+                        <p class="text-[11px] text-blue-200">EDUMAN Ticket Sistemi • Cavab müddəti: ~2 iş saatı</p>
+                    </div>
+                </div>
+                <button onclick="closeTicketModal()" class="text-blue-200 hover:text-white p-1.5 rounded-lg hover:bg-white/10 cursor-pointer">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <!-- Modal Form -->
+            <form onsubmit="submitTutorTicket(event)" class="p-6 space-y-4">
+                <div class="bg-unec-light/70 border border-blue-100 rounded-xl p-3 flex items-center justify-between text-xs">
+                    <div>
+                        <span class="text-slate-500">Tələbə:</span>
+                        <strong id="modalStudentName" class="text-unec-navy ml-1">Aysel Məmmədova</strong>
+                    </div>
+                    <div>
+                        <span class="text-slate-500">Fakültə:</span>
+                        <strong id="modalStudentFaculty" class="text-slate-700 ml-1">Maliyyə və Mühasibat</strong>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Müraciət kateqoriyası</label>
+                    <select id="ticketCategory" class="w-full text-sm px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:border-unec-royal">
+                        <option value="FTP">Fərdi Tədris Planı (FTP) və Fənn seçimi</option>
+                        <option value="Debt">Akademik borc (Kəsr) və Alt qrup qeydiyyatı</option>
+                        <option value="Exam">İmtahan nəticəsi və Apelyasiya texniki dəstək</option>
+                        <option value="Doc">Transkript, Arayış və Akademik məzuniyyət</option>
+                        <option value="Erasmus">Erasmus+ və Beynəlxalq mübadilə</option>
+                        <option value="Other">Digər akademik məsələ</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Müraciətin məzmunu</label>
+                    <textarea id="ticketDescription" rows="4" required placeholder="Tyutora ünvanlamaq istədiyiniz məsələni ətraflı qeyd edin (fənnin adı, qrup nömrəsi və s.)..." class="w-full text-sm px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:border-unec-royal"></textarea>
+                </div>
+
+                <div class="flex items-center justify-end gap-2.5 pt-2">
+                    <button type="button" onclick="closeTicketModal()" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 border border-slate-200 cursor-pointer">Ləğv et</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl text-xs font-semibold bg-unec-navy hover:bg-unec-royal text-white shadow-sm flex items-center gap-1.5 cursor-pointer">
+                        <i class="fa-solid fa-paper-plane"></i> Sorğunu Göndər
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== JAVASCRIPT APPLICATION LOGIC ==================== -->
+    <script>
+        // ---------------------------------------------------------
+        // 1. SIMULATED STUDENT PROFILES (EDUMAN CONTEXT)
+        // ---------------------------------------------------------
+        const studentProfiles = [
+            {
+                id: 'regular',
+                initials: 'AM',
+                name: 'Aysel Məmmədova',
+                faculty: 'Maliyyə və Mühasibat • III Kurs',
+                shortFaculty: 'Maliyyə və Mühasibat',
+                gpa: 84.5,
+                credits: '150/240',
+                debts: 0,
+                tuitionType: 'Dövlət sifarişli (Ödənişsiz)',
+                statusText: 'Adi tələbə statusu • Təqaüd müsabiqəsinə uyğundur',
+                statusColor: 'text-emerald-600',
+                statusIcon: 'fa-circle-check text-emerald-500'
+            },
+            {
+                id: 'debt',
+                initials: 'RƏ',
+                name: 'Rəşad Əliyev',
+                faculty: 'İqtisadiyyat və İdarəetmə • II Kurs',
+                shortFaculty: 'İqtisadiyyat və İdarəetmə',
+                gpa: 68.2,
+                credits: '84/240',
+                debts: 1,
+                tuitionType: 'Ödənişli əsaslarla (2000 AZN/il)',
+                statusText: '1 akademik borcu (Ekonometrika - 6 AKTS) mövcuddur',
+                statusColor: 'text-amber-600',
+                statusIcon: 'fa-triangle-exclamation text-amber-500'
+            }
+        ];
+
+        let currentProfileIndex = 0;
+        let chatHistory = [];
+
+        // ---------------------------------------------------------
+        // 2. COMPREHENSIVE UNEC & BOLOGNA KNOWLEDGE BASE
+        // ---------------------------------------------------------
+        const knowledgeBase = [
+            {
+                id: 'credit_limits',
+                keywords: ['kredit', 'limit', '30', '38', 'fənn seçimi', 'seçmə', 'prerekvizit', 'ftp', 'fərdi tədris', 'akts', 'ects'],
+                title: 'Fənn Seçimi və AKTS Kredit Limitləri',
+                getResponse: (student) => `
+                    <span class="info-badge">Bolonya / AKTS Qaydaları</span>
+                    <h4>Fənn Seçimi və Semestrlik Kredit Limitləri</h4>
+                    <p>UNEC-də tədris Avropa Kredit Transfer Sistemi (AKTS / ECTS) əsasında aparılır və hər semestr üzrə kredit limitləri aşağıdakı kimi tənzimlənir:</p>
+                    <ul>
+                        <li><strong>Normal semestr yükü:</strong> Bir semestrdə standart olaraq <strong>30 AKTS</strong> krediti nəzərdə tutulur (illik 60 kredit).</li>
+                        <li><strong>Maksimum kredit limiti:</strong> Akademik göstəricilərindən və ya əvvəlki semestrdən qalan akademik borcundan asılı olaraq tələbə bir semestrdə maksimum <strong>38 AKTS</strong> kreditinə qədər fənn götürə bilər (əlavə <strong>8 kredit</strong>).</li>
+                        <li><strong>Prerekvizit tələbi:</strong> Bəzi ixtisas fənlərini seçmək üçün onların ilkin şərti olan <em>prerekvizit</em> fəndən müvəffəq qiymət (minimum 51 bal) almaq mütləqdir.</li>
+                        <li><strong>Fərdi Tədris Planı (FTP):</strong> Hər semestrin ilk <strong>10 iş günü</strong> ərzində şəxsi kabinet (EDUMAN) üzərindən seçmə fənlər təsdiqlənməlidir.</li>
+                    </ul>
+                    <p class="text-xs text-slate-500 mt-1">💡 <em>Sizin profiliniz (${student.name}):</em> Hazırda <strong>${student.credits} AKTS</strong> toplamısınız. ${student.debts > 0 ? 'Akademik borcunuz olan fənni növbəti semestrdə 38 kredit limitini aşmamaq şərtilə FTP-yə daxil edə bilərsiniz.' : 'Akademik borcunuz olmadığı üçün standart 30 kreditlə davam edə və ya yuxarı kursdan əlavə fənn götürə bilərsiniz.'}</p>
+                `,
+                followUps: [
+                    'Prerekvizit fəndən kəsilmişəmsə nə etməliyəm?',
+                    'Alt qrupda oturmaq üçün ödəniş nə qədərdir?',
+                    'ÜOMG necə hesablanır?'
+                ]
+            },
+            {
+                id: 'academic_debt',
+                keywords: ['kəsr', 'akademik borc', 'alt qrup', 'yay semestri', 'ödəniş', 'qaib', '25%', 'limit', 'təkrar'],
+                title: 'Akademik Borc (Kəsr), Alt Qrup və Yay Semestri',
+                getResponse: (student) => `
+                    <span class="info-badge">NK №348 Qərarı</span>
+                    <h4>Akademik Borc (Kəsr) və Təkrar Dinləmə Qaydaları</h4>
+                    <p>Fəndən 51 baldan aşağı nəticə göstərən və ya dərsə davamiyyət limitini (<strong>25%-dən çox qaib</strong>) keçən tələbə həmin fəndən akademik borclu (kəsr) sayılır.</p>
+                    <ul>
+                        <li><strong>Alt qrupda dinləmə:</strong> Akademik borcu olan tələbə fənni növbəti müvafiq semestrdə (payız və ya yaz) alt qrupda yenidən dinləməlidir.</li>
+                        <li><strong>Yay semestri:</strong> Akademik borcların ləğvi və ya ÜOMG-nin yüksəldilməsi üçün yay semestrində maksimum <strong>10 AKTS</strong> kreditinə qədər fənn götürmək mümkündür.</li>
+                        <li><strong>Kəsr ödənişi düsturu:</strong> Təkrar dinləmə haqqı fənnin kredit sayına görə hesablanır:</li>
+                    </ul>
+                    <div class="formula-box">Ödəniş = (İllik təhsil haqqı ÷ 60) × Fənnin krediti × 0.25</div>
+                    <p><em>Nümunə:</em> İllik təhsil haqqı 2000 AZN olan ixtisasda 6 kreditlik kəsr fənn üçün ödəniş: <strong>(2000 ÷ 60) × 6 × 0.25 = 50 AZN</strong> təşkil edir. (Sol paneldəki kalkulyatordan öz ixtisasınıza uyğun dəqiq hesablama edə bilərsiniz).</p>
+                `,
+                followUps: [
+                    '25% qaib limiti neçə saat dərs deməkdir?',
+                    'Yay semestri nə vaxt başlayır?',
+                    'Kəsri olan tələbə təqaüd ala bilərmi?'
+                ]
+            },
+            {
+                id: 'exams_appeal_gpa',
+                keywords: ['imtahan', 'apelyasiya', 'üomg', 'gpa', 'bal', 'kollokvium', '17 bal', '51 bal', 'qiymət', '3 gün'],
+                title: 'İmtahan Sistemi, Apelyasiya və ÜOMG',
+                getResponse: (student) => `
+                    <span class="info-badge">100 Ballıq Qiymətləndirmə</span>
+                    <h4>İmtahan Qaydaları, Apelyasiya və ÜOMG</h4>
+                    <p>UNEC-də fənlər üzrə biliyin qiymətləndirilməsi maksimum <strong>100 bal</strong> üzərindən aparılır:</p>
+                    <ul>
+                        <li><strong>Semestr daxili (50 bal):</strong> Kollokviumlar, seminar (məşğələ) dərslərində aktivlik, sərbəst işlər və davamiyyət nəticələri.</li>
+                        <li><strong>İmtahan balı (50 bal):</strong> İmtahandan müvəffəq qiymət almaq üçün minimum <strong>17 bal</strong> toplamaq və ümumi cəmin (semestr + imtahan) ən azı <strong>51 bal</strong> olması mütləqdir.</li>
+                        <li><strong>Apelyasiya müraciəti:</strong> İmtahan nəticəsindən narazı qalan tələbə qiymət elan olunduğu vaxtdan etibarən <strong>3 iş günü</strong> ərzində şəxsi kabineti üzərindən onlayn apelyasiya ərizəsi verə bilər.</li>
+                        <li><strong>ÜOMG hesablanması:</strong> Hər fənn üzrə yekun balın həmin fənnin AKTS kreditinə hasilinin cəmi, ümumi götürülən kreditlərin cəminə bölünür.</li>
+                    </ul>
+                    <div class="formula-box">ÜOMG = Σ (Fənn Balı × Fənn Krediti) ÷ Σ (Ümumi Kreditlər)</div>
+                `,
+                followUps: [
+                    'İmtahanda üzrlü səbəbdən iştirak etməsəm nə olur?',
+                    'Təqaüd almaq üçün ÜOMG neçə olmalıdır?',
+                    'Fənn seçimində kredit limiti neçədir?'
+                ]
+            },
+            {
+                id: 'scholarships',
+                keywords: ['təqaüd', 'əlaçı', 'həvəsləndirici', 'adi təqaüd', 'pul', 'güzəşt', 'ödənişli', 'dövlət sifarişi'],
+                title: 'Təqaüd Növləri və Təyin Olunma Meyarları',
+                getResponse: (student) => `
+                    <span class="info-badge">Təqaüd Müsabiqəsi</span>
+                    <h4>Təqaüd Növləri və Hesablanma Qaydası</h4>
+                    <p>Azərbaycan Respublikası Nazirlər Kabinetinin müvafiq qərarına əsasən, təqaüdlər həm dövlət sifarişli, həm də ödənişli əsaslarla oxuyan tələbələr arasında <strong>ÜOMG və fənn qiymətləri üzrə sıralamaya</strong> əsasən verilir:</p>
+                    <ul>
+                        <li><strong>Əlaçı təqaüdü:</strong> Bütün fənlərdən <strong>91–100 bal (A)</strong> toplayan tələbələrə təyin edilir.</li>
+                        <li><strong>Həvəsləndirici təqaüd:</strong> Bütün fənlərdən <strong>71–100 bal</strong> toplayan və ən azı bir fəndən <strong>91–100 bal (A)</strong> qiyməti olan tələbələr arasında yerlərin sayına uyğun verilir.</li>
+                        <li><strong>Adi təqaüd:</strong> Bütün fənlərdən minimum <strong>51 bal</strong> toplayan (akademik borcu olmayan) tələbələr ÜOMG üzrə yüksəkdən aşağıya doğru sıralanaraq ayrılmış kvota daxilində təqaüd qazanırlar.</li>
+                    </ul>
+                    <p class="text-xs text-slate-500 mt-1">📌 <em>Qeyd:</em> Semestr sonunda hər hansı bir fəndən akademik borcu (kəsri) qalan tələbə növbəti semestrdə təqaüd müsabiqəsində iştirak edə bilmir.</p>
+                `,
+                followUps: [
+                    'Ödənişli tələbə əlaçı təqaüdü ala bilər?',
+                    'ÜOMG necə hesablanır?',
+                    'Akademik borc ödənişi necə hesablanır?'
+                ]
+            },
+            {
+                id: 'erasmus_dual',
+                keywords: ['erasmus', 'mübadilə', 'ikili diplom', 'xaricdə', 'avropa', 'ingilis', 'ielts', 'toefl', 'learning agreement', 'ud', 'london', 'montpellier'],
+                title: 'Erasmus+ Mübadilə və İkili Diplom Proqramları',
+                getResponse: (student) => `
+                    <span class="info-badge">Beynəlxalq Əməkdaşlıq</span>
+                    <h4>Erasmus+ və İkili Diplom Proqramları</h4>
+                    <p>UNEC Avropanın 40-dan çox aparıcı universiteti (Fransa, Almaniya, İtaliya, Polşa, Litva, Macarıstan və s.) ilə <strong>Erasmus+</strong> mübadilə və ikili diplom proqramları həyata keçirir:</p>
+                    <ul>
+                        <li><strong>Əsas tələblər:</strong> I kursu bitirmiş olmaq, akademik borcun olmaması və minimum <strong>ÜOMG ≥ 75–80 bal</strong> (proqramdan asılı olaraq).</li>
+                        <li><strong>Dil biliyi:</strong> Tədris dilinə uyğun minimum <strong>B1/B2</strong> səviyyəsində beynəlxalq sertifikat (IELTS, TOEFL) və ya UNEC Dil Mərkəzinin daxili imtahan nəticəsi.</li>
+                        <li><strong>Learning Agreement (Tədris Razılaşması):</strong> Gedəcəyiniz Avropa universitetində seçdiyiniz fənlər UNEC-dəki fənlərlə (AKTS ekvivalentliyi) tyutor və fakültə dekanlığı tərəfindən əvvəlcədən uyğunlaşdırılır ki, qayıtdıqda kreditləriniz birbaşa tanınsın.</li>
+                        <li><strong>İkili Diplomlar:</strong> UNEC-də London Universiteti / LSE, Montpellier Universiteti, Mykolas Romeris Universiteti və digər tərəfdaşlarla ikili diplom proqramları mövcuddur.</li>
+                    </ul>
+                `,
+                followUps: [
+                    'Transkript sənədini necə əldə edə bilərəm?',
+                    'Canlı tyutorla necə əlaqə saxlaya bilərəm?',
+                    'Fənn ekvivalentliyi necə aparılır?'
+                ]
+            },
+            {
+                id: 'documents_leave',
+                keywords: ['arayış', 'transkript', 'sənəd', 'akademik məzuniyyət', 'köçürülmə', 'transfer', 'hərbi', 'möhlət', 'çıxarış'],
+                title: 'Sənəd Sifarişi, Transkript və Akademik Məzuniyyət',
+                getResponse: (student) => `
+                    <span class="info-badge">Rəqəmsal Tələbə Xidmətləri</span>
+                    <h4>Sənəd Sifarişi və Akademik Məzuniyyət</h4>
+                    <p>UNEC-də sənəd dövriyyəsi elektronlaşdırılmışdır və əksər müraciətlər şəxsi kabinet (EDUMAN) və ya Tələbə Mərkəzi vasitəsilə icra olunur:</p>
+                    <ul>
+                        <li><strong>Tələbə arayışı (Hərbi komissarlıq, Səfirlik, Bank üçün):</strong> Şəxsi kabinetdə "Sənəd sifarişi" bölməsindən elektron imzalı və QR kodlu arayışı <strong>1 iş günü</strong> ərzində əldə edə bilərsiniz.</li>
+                        <li><strong>Akademik Transkript:</strong> Bütün semestrlər üzrə AKTS kreditləri və qiymətləri əks etdirən rəsmi sənəd (Azərbaycan və İngilis dillərində) fakültə tyutoru və ya Tələbə Mərkəzi tərəfindən təsdiqlənir.</li>
+                        <li><strong>Akademik məzuniyyət:</strong> Səhhət, hərbi xidmət, ailə vəziyyəti və ya xarici təhsil səbəbilə müvafiq təsdiqedici sənədlər təqdim edilməklə 1 və ya 2 il müddətinə verilə bilər.</li>
+                        <li><strong>Köçürülmə (Transfer):</strong> Universitet daxili və ya xarici köçürülmələr yalnız qış və yay tətili dövründə <strong>transfer.edu.az</strong> portalı üzərindən aparılır.</li>
+                    </ul>
+                `,
+                followUps: [
+                    'Erasmus+ üçün transkript lazımdırmı?',
+                    'Fənn seçimi nə vaxt başlayır?',
+                    'Canlı tyutora sorğu göndər'
+                ]
+            },
+            {
+                id: 'attendance_missed_exam',
+                keywords: ['qaib', 'davamiyyət', 'üzrlü', 'xəstəlik', 'bülleten', 'buraxılmama', '25 faiz'],
+                title: 'Davamiyyət (Qaib Limiti) və Üzrlü Səbəblər',
+                getResponse: (student) => `
+                    <span class="info-badge">Tədris İntizamı</span>
+                    <h4>Davamiyyət Qaydaları və 25% Qaib Limiti</h4>
+                    <p>Kredit sistemi qaydalarına əsasən hər bir fənn üzrə ayrılmış auditoriya saatlarının <strong>25%-dən çoxunda</strong> iştirak etməyən tələbə həmin fəndən imtahana buraxılmır:</p>
+                    <ul>
+                        <li><strong>30 saatlıq fənn (2 kredit):</strong> Maksimum <strong>7 saat</strong> qaib icazəlidir (8-ci saatda limit keçilir).</li>
+                        <li><strong>45 saatlıq fənn (3–4 kredit):</strong> Maksimum <strong>11 saat</strong> qaib icazəlidir (12-ci saatda limit keçilir).</li>
+                        <li><strong>60 saatlıq fənn (5–6 kredit):</strong> Maksimum <strong>15 saat</strong> qaib icazəlidir (16-cı saatda limit keçilir).</li>
+                        <li><strong>Üzrlü səbəb:</strong> Dövlət tibb müəssisəsindən rəsmi arayış (xəstəlik vərəqəsi) təqdim edildikdə belə, ümumi buraxılan dərslərin sayı fənn saatlarının 25%-ni keçərsə, fənn yenidən (alt qrupda) dinlənilməlidir.</li>
+                    </ul>
+                `,
+                followUps: [
+                    'Limit keçilərsə kəsr ödənişi nə qədər olur?',
+                    'İmtahan balları necə hesablanır?',
+                    'Canlı tyutora sorğu göndər'
+                ]
+            }
+        ];
+
+        // ---------------------------------------------------------
+        // 3. INITIALIZATION & WELCOME MESSAGE
+        // ---------------------------------------------------------
+        window.onload = function () {
+            renderWelcomeMessage();
+            calculateRetakeFee();
+            calculateGPA();
+        };
+
+        function renderWelcomeMessage() {
+            const student = studentProfiles[currentProfileIndex];
+            const chatBox = document.getElementById('chatMessages');
+            chatBox.innerHTML = '';
+
+            const welcomeHTML = `
+                <div class="max-w-4xl mx-auto msg-animate">
+                    <div class="bg-white border border-unec-border rounded-2xl p-5 sm:p-6 shadow-xs">
+                        <div class="flex items-start gap-3.5">
+                            <div class="w-10 h-10 rounded-xl bg-unec-navy text-white flex items-center justify-center shrink-0 shadow-xs">
+                                <i class="fa-solid fa-graduation-cap text-unec-gold text-lg"></i>
+                            </div>
+                            <div class="flex-1 min-w-0">
+                                <div class="flex items-center justify-between gap-2 mb-1">
+                                    <h2 class="font-display font-bold text-base sm:text-lg text-unec-navy">Salam, ${student.name}! 👋</h2>
+                                    <span class="text-[11px] text-slate-400">${getCurrentTime()}</span>
+                                </div>
+                                <p class="text-sm text-slate-600 leading-relaxed mb-3">
+                                    Mən <strong>UNEC Rəqəmsal Tyutor</strong> köməkçisiyəm. Avropa universitetlərinin (Bolonya prosesi / AKTS) akademik məsləhətçilik standartları əsasında sizin tədris prosesinizlə bağlı bütün suallarınızı cavablandırmağa hazıram.
+                                </p>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-slate-600 bg-slate-50 p-3 rounded-xl border border-slate-100 mb-3">
+                                    <div class="flex items-center gap-2"><i class="fa-solid fa-check text-unec-royal"></i> Fənn seçimi və AKTS kredit limitləri</div>
+                                    <div class="flex items-center gap-2"><i class="fa-solid fa-check text-unec-royal"></i> Kəsr ödənişi, alt qrup və yay semestri</div>
+                                    <div class="flex items-center gap-2"><i class="fa-solid fa-check text-unec-royal"></i> İmtahan balları, apelyasiya və ÜOMG</div>
+                                    <div class="flex items-center gap-2"><i class="fa-solid fa-check text-unec-royal"></i> Təqaüdlər, Erasmus+ və sənəd sifarişi</div>
+                                </div>
+                                <p class="text-xs text-slate-500">Aşağıdakı sürətli suallardan birini seçin və ya öz sualınızı yazın:</p>
+                                
+                                <!-- Initial Quick Suggestion Chips -->
+                                <div class="flex flex-wrap gap-2 mt-3">
+                                    <button onclick="sendQuickTopic('Bir semestrdə maksimum neçə kredit götürə bilərəm?')" class="text-xs font-medium bg-unec-light hover:bg-unec-royal hover:text-white text-unec-navy px-3 py-1.5 rounded-full border border-blue-200/70 transition-colors cursor-pointer">
+                                        📚 Maksimum kredit limiti neçədir?
+                                    </button>
+                                    <button onclick="sendQuickTopic('Kəsr fənnin ödənişi necə hesablanır?')" class="text-xs font-medium bg-unec-light hover:bg-unec-royal hover:text-white text-unec-navy px-3 py-1.5 rounded-full border border-blue-200/70 transition-colors cursor-pointer">
+                                        💳 Kəsr ödənişi düsturu
+                                    </button>
+                                    <button onclick="sendQuickTopic('İmtahan apelyasiyası neçə gün ərzində verilir?')" class="text-xs font-medium bg-unec-light hover:bg-unec-royal hover:text-white text-unec-navy px-3 py-1.5 rounded-full border border-blue-200/70 transition-colors cursor-pointer">
+                                        📝 Apelyasiya müddəti
+                                    </button>
+                                    <button onclick="sendQuickTopic('Təqaüd növləri və şərtləri nədir?')" class="text-xs font-medium bg-unec-light hover:bg-unec-royal hover:text-white text-unec-navy px-3 py-1.5 rounded-full border border-blue-200/70 transition-colors cursor-pointer">
+                                        🎓 Təqaüd meyarları
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            chatBox.insertAdjacentHTML('beforeend', welcomeHTML);
+        }
+
+        // ---------------------------------------------------------
+        // 4. CHAT ENGINE & CONVERSATIONAL LOGIC
+        // ---------------------------------------------------------
+        function handleUserSubmit(e) {
+            e.preventDefault();
+            const input = document.getElementById('userInput');
+            const text = input.value.trim();
+            if (!text) return;
+
+            input.value = '';
+            input.style.height = 'auto';
+            processUserMessage(text);
+        }
+
+        function sendQuickTopic(questionText) {
+            // Close mobile sidebar if open
+            const sidebar = document.getElementById('sidebar');
+            if (!sidebar.classList.contains('-translate-x-full') && window.innerWidth < 1024) {
+                toggleSidebar();
+            }
+            if (questionText.toLowerCase().includes('canlı tyutora sorğu göndər')) {
+                openTicketModal();
+                return;
+            }
+            processUserMessage(questionText);
+        }
+
+        function processUserMessage(text) {
+            appendUserMessage(text);
+            chatHistory.push({ sender: 'Tələbə', text, time: getCurrentTime() });
+
+            const typingId = showTypingIndicator();
+
+            // Simulate realistic academic processing delay (550ms - 850ms)
+            setTimeout(() => {
+                removeTypingIndicator(typingId);
+                const match = findBestResponse(text);
+                appendBotMessage(match.html, match.followUps, match.isFallback);
+                chatHistory.push({ sender: 'UNEC Tyutor Bot', text: match.plainTitle, time: getCurrentTime() });
+            }, 650);
+        }
+
+        function findBestResponse(query) {
+            const q = query.toLowerCase();
+            const student = studentProfiles[currentProfileIndex];
+
+            // Check specific conversational intents first
+            if (q.match(/^(salam|sabahınız xeyir|axşamınız xeyir|necəsiz|hello|hi)/)) {
+                return {
+                    plainTitle: 'Salamlama',
+                    isFallback: false,
+                    html: `
+                        <h4>Salam, ${student.name}!</h4>
+                        <p>Sizə necə kömək edə bilərəm? Fənn seçimi, kredit limitləri, kəsr (akademik borc) ödənişləri, imtahan apelyasiyası və ya Erasmus+ proqramları ilə bağlı istənilən sualınızı yaza bilərsiniz.</p>
+                    `,
+                    followUps: ['Kredit limitləri neçədir?', 'Kəsr ödənişi necə hesablanır?', 'Erasmus+ şərtləri nədir?']
+                };
+            }
+
+            if (q.includes('təşəkkür') || q.includes('çox sağ ol') || q.includes('sağol')) {
+                return {
+                    plainTitle: 'Təşəkkür cavabı',
+                    isFallback: false,
+                    html: `
+                        <h4>Buyurun, xoşdur! 🎓</h4>
+                        <p>Təhsil həyatınızda uğurlar arzulayıram! Başqa akademik sualınız yaranarsa, 7/24 buradayam. Zərurət yaranarsa yuxarıdakı <strong>"Canlı Tyutora Yönləndir"</strong> düyməsi ilə fakültə tyutorunuza rəsmi sorğu göndərə bilərsiniz.</p>
+                    `,
+                    followUps: ['ÜOMG necə hesablanır?', 'Sənəd sifarişi qaydaları']
+                };
+            }
+
+            // Score knowledge base entries by keyword matches
+            let bestEntry = null;
+            let highestScore = 0;
+
+            for (const entry of knowledgeBase) {
+                let score = 0;
+                for (const kw of entry.keywords) {
+                    if (q.includes(kw)) {
+                        score += kw.length > 5 ? 2 : 1; // Give higher weight to specific multi-char keywords
+                    }
+                }
+                if (score > highestScore) {
+                    highestScore = score;
+                    bestEntry = entry;
+                }
+            }
+
+            if (bestEntry && highestScore > 0) {
+                return {
+                    plainTitle: bestEntry.title,
+                    isFallback: false,
+                    html: bestEntry.getResponse(student),
+                    followUps: bestEntry.followUps
+                };
+            }
+
+            // Fallback / Unrecognized Query Handling with One-Click Escalation
+            return {
+                plainTitle: 'Fakültə tyutoruna yönləndirmə təklifi',
+                isFallback: true,
+                html: `
+                    <span class="info-badge">Fərdi Müraciət Tələb Olunur</span>
+                    <h4>Bu sual üzrə dəqiq fərdi yoxlama lazımdır</h4>
+                    <p>Sizin sorğunuz spesifik fənn qrupu, fərdi tədris planı dəyişikliyi və ya dekanlıq qərarı tələb edə bilər. Məsələnin dəqiq həlli üçün sorğunuzu birbaşa <strong>${student.shortFaculty}</strong> fakültəsinin tyutoruna yönləndirə bilərik.</p>
+                    <div class="mt-3">
+                        <button onclick="openTicketModal('${escapeHtml(query)}')" class="inline-flex items-center gap-2 bg-unec-navy hover:bg-unec-royal text-white text-xs font-semibold px-4 py-2 rounded-xl shadow-xs transition-colors cursor-pointer">
+                            <i class="fa-solid fa-paper-plane"></i> Bu sualı Canlı Tyutora göndər
+                        </button>
+                    </div>
+                `,
+                followUps: [
+                    'Fənn seçimi və AKTS qaydaları',
+                    'Akademik borc və alt qrup',
+                    'İmtahan və apelyasiya qaydaları'
+                ]
+            };
+        }
+
+        // ---------------------------------------------------------
+        // 5. DOM RENDERING HELPERS
+        // ---------------------------------------------------------
+        function appendUserMessage(text) {
+            const chatBox = document.getElementById('chatMessages');
+            const student = studentProfiles[currentProfileIndex];
+            const msgHTML = `
+                <div class="max-w-4xl mx-auto flex justify-end msg-animate">
+                    <div class="flex items-end gap-2.5 max-w-[85%] sm:max-w-[75%]">
+                        <div class="bg-unec-navy text-white rounded-2xl rounded-br-xs px-4 py-3 shadow-xs">
+                            <p class="text-sm leading-relaxed whitespace-pre-wrap">${escapeHtml(text)}</p>
+                            <div class="text-[10px] text-blue-200 text-right mt-1">${getCurrentTime()}</div>
+                        </div>
+                        <div class="w-8 h-8 rounded-full bg-unec-royal text-white font-display font-bold text-xs flex items-center justify-center shrink-0 border border-unec-gold">
+                            ${student.initials}
+                        </div>
+                    </div>
+                </div>
+            `;
+            chatBox.insertAdjacentHTML('beforeend', msgHTML);
+            scrollToBottom();
+        }
+
+        function appendBotMessage(htmlContent, followUps = [], isFallback = false) {
+            const chatBox = document.getElementById('chatMessages');
+            const msgId = 'bot-msg-' + Date.now();
+
+            const chipsHTML = followUps.length > 0 ? `
+                <div class="flex flex-wrap gap-1.5 mt-3 pt-2.5 border-t border-slate-100">
+                    ${followUps.map(chip => `
+                        <button onclick="sendQuickTopic('${escapeHtml(chip)}')" class="text-[11px] font-medium bg-slate-50 hover:bg-unec-light text-unec-navy hover:text-unec-royal px-2.5 py-1 rounded-full border border-slate-200 hover:border-blue-200 transition-colors cursor-pointer">
+                            ${escapeHtml(chip)}
+                        </button>
+                    `).join('')}
+                </div>
+            ` : '';
+
+            const msgHTML = `
+                <div class="max-w-4xl mx-auto flex justify-start msg-animate">
+                    <div class="flex items-start gap-2.5 max-w-[92%] sm:max-w-[82%]">
+                        <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-unec-navy to-unec-royal text-white flex items-center justify-center shrink-0 mt-0.5 shadow-2xs">
+                            <i class="fa-solid fa-user-graduate text-xs"></i>
+                        </div>
+                        <div class="bg-white border ${isFallback ? 'border-amber-200' : 'border-unec-border'} rounded-2xl rounded-tl-xs p-4 shadow-2xs flex-1 min-w-0">
+                            <div id="${msgId}" class="bot-content text-sm text-slate-700">
+                                ${htmlContent}
+                            </div>
+                            ${chipsHTML}
+                            <!-- Action Toolbar -->
+                            <div class="flex items-center justify-between mt-2.5 pt-1 text-[11px] text-slate-400">
+                                <span>UNEC Rəqəmsal Tyutor • ${getCurrentTime()}</span>
+                                <div class="flex items-center gap-2">
+                                    <button onclick="copyBotResponse('${msgId}')" class="hover:text-unec-navy transition-colors cursor-pointer" title="Cavabı kopyala">
+                                        <i class="fa-regular fa-copy"></i> Kopyala
+                                    </button>
+                                    <button onclick="rateResponse(this, 'up')" class="hover:text-emerald-600 transition-colors cursor-pointer" title="Faydalı oldu">
+                                        <i class="fa-regular fa-thumbs-up"></i>
+                                    </button>
+                                    <button onclick="rateResponse(this, 'down')" class="hover:text-rose-600 transition-colors cursor-pointer" title="Təkmilləşdirmə lazımdır">
+                                        <i class="fa-regular fa-thumbs-down"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            chatBox.insertAdjacentHTML('beforeend', msgHTML);
+            scrollToBottom();
+        }
+
+        function showTypingIndicator() {
+            const chatBox = document.getElementById('chatMessages');
+            const id = 'typing-' + Date.now();
+            const typingHTML = `
+                <div id="${id}" class="max-w-4xl mx-auto flex justify-start msg-animate">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-8 h-8 rounded-xl bg-unec-navy text-white flex items-center justify-center shrink-0">
+                            <i class="fa-solid fa-user-graduate text-xs"></i>
+                        </div>
+                        <div class="bg-white border border-unec-border rounded-2xl rounded-tl-xs px-4 py-3 shadow-2xs flex items-center gap-1.5">
+                            <span class="w-2 h-2 rounded-full bg-unec-royal typing-dot"></span>
+                            <span class="w-2 h-2 rounded-full bg-unec-royal typing-dot"></span>
+                            <span class="w-2 h-2 rounded-full bg-unec-royal typing-dot"></span>
+                        </div>
+                    </div>
+                </div>
+            `;
+            chatBox.insertAdjacentHTML('beforeend', typingHTML);
+            scrollToBottom();
+            return id;
+        }
+
+        function removeTypingIndicator(id) {
+            const el = document.getElementById(id);
+            if (el) el.remove();
+        }
+
+        // ---------------------------------------------------------
+        // 6. STUDENT PROFILE TOGGLE & MINI-CALCULATORS
+        // ---------------------------------------------------------
+        function toggleStudentMode() {
+            currentProfileIndex = (currentProfileIndex + 1) % studentProfiles.length;
+            const s = studentProfiles[currentProfileIndex];
+
+            document.getElementById('studentAvatar').textContent = s.initials;
+            document.getElementById('studentName').textContent = s.name;
+            document.getElementById('studentFaculty').textContent = s.faculty;
+            document.getElementById('studentGpa').textContent = s.gpa;
+            document.getElementById('studentCredits').textContent = s.credits;
+
+            const debtsEl = document.getElementById('studentDebts');
+            debtsEl.textContent = s.debts === 0 ? '0 fənn' : `${s.debts} fənn`;
+            debtsEl.className = `font-display font-bold text-sm ${s.statusColor}`;
+
+            document.getElementById('studentStatusNote').innerHTML = `
+                <i class="fa-solid ${s.statusIcon}"></i>
+                <span>${s.statusText}</span>
+            `;
+
+            showToast(`Profil dəyişdirildi: ${s.name} (${s.debts === 0 ? 'Adi tələbə' : 'Akademik borclu'})`);
+        }
+
+        function toggleCalcWidget() {
+            const body = document.getElementById('calcBody');
+            const chevron = document.getElementById('calcChevron');
+            body.classList.toggle('hidden');
+            chevron.classList.toggle('rotate-180');
+        }
+
+        function switchCalcTab(tab) {
+            const retakePanel = document.getElementById('retakeCalcPanel');
+            const gpaPanel = document.getElementById('gpaCalcPanel');
+            const retakeBtn = document.getElementById('tabRetakeBtn');
+            const gpaBtn = document.getElementById('tabGpaBtn');
+
+            if (tab === 'retake') {
+                retakePanel.classList.remove('hidden');
+                gpaPanel.classList.add('hidden');
+                retakeBtn.className = 'text-[11px] font-semibold py-1 rounded-md bg-white text-unec-navy shadow-2xs cursor-pointer';
+                gpaBtn.className = 'text-[11px] font-semibold py-1 rounded-md text-slate-600 hover:text-slate-900 cursor-pointer';
+            } else {
+                retakePanel.classList.add('hidden');
+                gpaPanel.classList.remove('hidden');
+                gpaBtn.className = 'text-[11px] font-semibold py-1 rounded-md bg-white text-unec-navy shadow-2xs cursor-pointer';
+                retakeBtn.className = 'text-[11px] font-semibold py-1 rounded-md text-slate-600 hover:text-slate-900 cursor-pointer';
+            }
+        }
+
+        function calculateRetakeFee() {
+            const tuition = parseFloat(document.getElementById('annualTuitionInput').value) || 0;
+            const credits = parseFloat(document.getElementById('subjectCreditInput').value) || 0;
+            const fee = (tuition / 60) * credits * 0.25;
+            document.getElementById('retakeFeeResult').textContent = fee.toFixed(2) + ' AZN';
+        }
+
+        function addGpaRow() {
+            const container = document.getElementById('gpaRows');
+            if (container.children.length >= 7) {
+                showToast('Maksimum 7 fənn əlavə edilə bilər.');
+                return;
+            }
+            const row = document.createElement('div');
+            row.className = 'flex gap-1.5';
+            row.innerHTML = `
+                <input type="number" placeholder="Bal (0-100)" min="0" max="100" oninput="calculateGPA()" class="gpa-score w-1/2 text-xs px-2 py-1.5 bg-white border border-slate-300 rounded-lg">
+                <input type="number" placeholder="Kredit" value="4" min="1" max="15" oninput="calculateGPA()" class="gpa-cred w-1/2 text-xs px-2 py-1.5 bg-white border border-slate-300 rounded-lg">
+            `;
+            container.appendChild(row);
+        }
+
+        function calculateGPA() {
+            const scores = document.querySelectorAll('.gpa-score');
+            const creds = document.querySelectorAll('.gpa-cred');
+            let totalWeighted = 0;
+            let totalCredits = 0;
+
+            for (let i = 0; i < scores.length; i++) {
+                const s = parseFloat(scores[i].value);
+                const c = parseFloat(creds[i].value);
+                if (!isNaN(s) && !isNaN(c) && c > 0) {
+                    totalWeighted += s * c;
+                    totalCredits += c;
+                }
+            }
+
+            const gpa = totalCredits > 0 ? (totalWeighted / totalCredits).toFixed(2) : '0.00';
+            document.getElementById('gpaCalcResult').textContent = gpa;
+        }
+
+        // ---------------------------------------------------------
+        // 7. HUMAN TUTOR TICKET MODAL & UTILITIES
+        // ---------------------------------------------------------
+        function openTicketModal(prefillText = '') {
+            const student = studentProfiles[currentProfileIndex];
+            document.getElementById('modalStudentName').textContent = student.name;
+            document.getElementById('modalStudentFaculty').textContent = student.shortFaculty;
+            if (prefillText) {
+                document.getElementById('ticketDescription').value = prefillText;
+            }
+            const modal = document.getElementById('ticketModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeTicketModal() {
+            const modal = document.getElementById('ticketModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function submitTutorTicket(e) {
+            e.preventDefault();
+            const desc = document.getElementById('ticketDescription').value.trim();
+            if (!desc) return;
+
+            const ticketCode = 'UNEC-' + Math.floor(100000 + Math.random() * 900000);
+            closeTicketModal();
+            document.getElementById('ticketDescription').value = '';
+
+            showToast(`Sorğunuz qeydə alındı! Ticket №: ${ticketCode}`);
+
+            appendBotMessage(`
+                <span class="info-badge">EDUMAN Ticket Yaradıldı</span>
+                <h4>Sorğunuz Fakültə Tyutoruna Yönləndirildi ✅</h4>
+                <p>Müraciətiniz rəsmi qeydiyyata alındı və şəxsi kabinetinizlə əlaqələndirildi:</p>
+                <ul>
+                    <li><strong>Qeydiyyat kodu:</strong> #${ticketCode}</li>
+                    <li><strong>Fakültə:</strong> ${studentProfiles[currentProfileIndex].shortFaculty}</li>
+                    <li><strong>Gözlənilən cavab müddəti:</strong> 2 iş saatı ərzində (EDUMAN bildirişi ilə)</li>
+                </ul>
+            `, ['Yeni sual ver', 'Kəsr ödənişi düsturu']);
+        }
+
+        function copyBotResponse(elementId) {
+            const el = document.getElementById(elementId);
+            if (!el) return;
+            const text = el.innerText;
+
+            const tempTextarea = document.createElement('textarea');
+            tempTextarea.value = text;
+            document.body.appendChild(tempTextarea);
+            tempTextarea.select();
+            try {
+                document.execCommand('copy');
+                showToast('Cavab buferə kopyalandı!');
+            } catch (err) {
+                showToast('Kopyalama mümkün olmadı.');
+            }
+            document.body.removeChild(tempTextarea);
+        }
+
+        function rateResponse(btn, type) {
+            const parent = btn.parentElement;
+            parent.querySelectorAll('button').forEach(b => b.classList.remove('text-emerald-600', 'text-rose-600'));
+            btn.classList.add(type === 'up' ? 'text-emerald-600' : 'text-rose-600');
+            showToast(type === 'up' ? 'Rəyiniz üçün təşəkkür edirik!' : 'Rəyiniz qeydə alındı, cavab bazası təkmilləşdiriləcək.');
+        }
+
+        function exportChatSummary() {
+            if (chatHistory.length === 0) {
+                showToast('Çıxarış üçün hələ söhbət tarixçəsi yoxdur.');
+                return;
+            }
+            const student = studentProfiles[currentProfileIndex];
+            let content = `UNEC RƏQƏMSAL TYUTOR - AKADEMİK MƏSLƏHƏT ÇIXARIŞI\n`;
+            content += `Tələbə: ${student.name} | Fakültə: ${student.faculty} | ÜOMG: ${student.gpa}\n`;
+            content += `Tarix: ${new Date().toLocaleDateString('az-AZ')}\n`;
+            content += `------------------------------------------------------------\n\n`;
+
+            chatHistory.forEach(item => {
+                content += `[${item.time}] ${item.sender}: ${item.text}\n\n`;
+            });
+
+            const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `UNEC_Tyutor_Cixaris_${student.initials}.txt`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('Söhbət çıxarışı yükləndi.');
+        }
+
+        function clearChat() {
+            chatHistory = [];
+            renderWelcomeMessage();
+            showToast('Söhbət pəncərəsi yeniləndi.');
+        }
+
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('sidebarOverlay');
+            sidebar.classList.toggle('-translate-x-full');
+            overlay.classList.toggle('hidden');
+        }
+
+        function handleTextareaKeydown(e) {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                handleUserSubmit(e);
+            }
+        }
+
+        function autoResizeTextarea(el) {
+            el.style.height = 'auto';
+            el.style.height = Math.min(el.scrollHeight, 128) + 'px';
+        }
+
+        function scrollToBottom() {
+            const chatBox = document.getElementById('chatMessages');
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+
+        function getCurrentTime() {
+            const now = new Date();
+            return now.toLocaleTimeString('az-AZ', { hour: '2-digit', minute: '2-digit' });
+        }
+
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        function showToast(message) {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = 'bg-unec-navy text-white text-xs font-medium px-4 py-2.5 rounded-xl shadow-lg border border-white/10 flex items-center gap-2 msg-animate';
+            toast.innerHTML = `<i class="fa-solid fa-circle-info text-unec-gold"></i><span>${message}</span>`;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transition = 'opacity 0.3s ease';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
